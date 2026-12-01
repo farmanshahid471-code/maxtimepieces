@@ -176,7 +176,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function resetSearchUI() {
         if (emptyState) emptyState.classList.remove('hidden');
-        if (noResultsState) noResultsState.classList.add('hidden');
+        if (noResultsState) {
+            noResultsState.classList.add('hidden');
+            noResultsState.innerHTML = '';
+        }
         if (colSection) colSection.classList.add('hidden');
         if (prodSection) prodSection.classList.add('hidden');
         if (postsSection) postsSection.classList.add('hidden');
@@ -196,7 +199,10 @@ document.addEventListener('DOMContentLoaded', function () {
             if (colSection) colSection.classList.add('hidden');
             if (prodSection) prodSection.classList.add('hidden');
             if (postsSection) postsSection.classList.add('hidden');
-            if (noResultsState) noResultsState.classList.remove('hidden');
+            if (noResultsState) {
+                noResultsState.innerHTML = '<p class="text-base text-[#14181A] font-semibold mb-2">No direct model matches found.</p><p class="text-xs text-[#8F8E80]">Try checking spelling or search by brand name like "Rolex", "Patek", or "AP".</p>';
+                noResultsState.classList.remove('hidden');
+            }
             return;
         }
 
@@ -224,7 +230,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Products
         if (products.length > 0 && prodSection && prodGrid) {
-            if (prodCount) prodCount.textContent = totalCount;
+            if (prodCount) prodCount.textContent = 'PRODUCTS (' + totalCount + ')';
             const displayProducts = products.slice(0, 8);
             prodGrid.innerHTML = displayProducts.map(p => `
                 <a href="${p.url || '/products/' + p.slug + '/'}" class="group border border-[#E4DFD1] hover:border-[#A88030] bg-white p-3 flex items-center justify-between gap-3 transition-colors">

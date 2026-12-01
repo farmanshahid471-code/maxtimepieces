@@ -764,7 +764,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 
                     <span class="w-2 h-2 rounded-full bg-[#A88030] inline-block"></span>
 
-                    PRODUCTS (<span data-search-products-count>0</span>)
+                    <span data-search-products-count></span>
 
                 </div>
 
@@ -776,7 +776,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 
                     <a href="#" data-search-refine-link class="font-sans text-xs text-[#8F8E80] hover:text-[#0F5132] transition-colors">
 
-                        <span data-search-more-text>+0 more — refine to see all</span>
+                        <span data-search-more-text></span>
 
                     </a>
 
@@ -806,13 +806,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 
             <!-- No Results State -->
 
-            <div data-search-no-results class="hidden py-12 text-center text-zinc-500 font-sans text-sm">
-
-                <p class="text-base text-[#14181A] font-semibold mb-2">No direct model matches found.</p>
-
-                <p class="text-xs text-[#8F8E80]">Try checking spelling or search by brand name like "Rolex", "Patek", or "AP".</p>
-
-            </div>
+            <div data-search-no-results class="hidden py-12 text-center text-zinc-500 font-sans text-sm"></div>
 
         </div>
 
@@ -853,12 +847,12 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 
 
 <footer class="bg-[#F0F0EE] border-t border-[#D6D6D4] mt-auto text-[#0F0E0C]">
-    <div class="container-site py-12 sm:py-14 lg:py-16 px-5 lg:px-10 mx-auto grid grid-cols-2 md:grid-cols-2 lg:grid-cols-5 gap-8 sm:gap-10">
+    <div class="container-site max-w-[1440px] py-12 sm:py-14 lg:py-16 px-5 lg:px-10 mx-auto grid grid-cols-2 md:grid-cols-2 lg:grid-cols-5 gap-8 sm:gap-10">
         <!-- Brand Info -->
         <div class="col-span-2 lg:col-span-2">
             <div class="mb-5 flex items-center gap-3.5">
-                <div class="flex-shrink-0 w-11 h-11 bg-[#0F5132] flex items-center justify-center">
-                    <span class="text-[#F5F2EA] leading-none select-none" style="font-family:Georgia, 'Times New Roman', serif;font-size:1.45rem;font-weight:700;letter-spacing:-0.5px;">M</span>
+                <div class="flex-shrink-0 w-11 h-11 bg-[#0F5132] flex items-center justify-center rounded-sm">
+                    <span class="text-[#F5F2EA] leading-none select-none font-bold" style="font-family:Georgia, 'Times New Roman', serif;font-size:1.45rem;letter-spacing:-0.5px;">M</span>
                 </div>
                 <div class="flex items-center gap-2 leading-none">
                     <p class="font-bebas text-[26px] tracking-[0.1em] text-[#0F0E0C] leading-none">MAX</p>
@@ -869,7 +863,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
                 Premium super clone watches for the discerning collector. Every piece inspected, QC-photographed, and shipped discreetly worldwide.
             </p>
             <div class="flex items-center gap-4">
-                <a class="inline-flex items-center gap-2 text-[#A88030] font-sans text-sm font-semibold hover:text-[#8A6820] transition-colors duration-200" href="https://wa.me/15716614938?text=Hi%20Max%20Timepieces%2C%20I%27m%20interested%20in%20a%20super%20clone%20watch." rel="noopener noreferrer" target="_blank">
+                <a class="inline-flex items-center gap-2 text-[#A88030] font-sans text-sm font-semibold hover:text-[#8A6820] transition-colors duration-200 text-decoration-none" href="https://wa.me/15716614938?text=Hi%20Max%20Watches%2C%20I%27m%20interested%20in%20a%20super%20clone%20watch." rel="noopener noreferrer" target="_blank">
                     <svg fill="currentColor" height="16" viewBox="0 0 256 256" width="16" xmlns="http://www.w3.org/2000/svg">
                         <path d="M152.58,145.23l23,11.48A24,24,0,0,1,152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155ZM232,128A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-40,24a8,8,0,0,0-4.42-7.16l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88A40,40,0,0,0,192,152Z"></path>
                     </svg> Chat on WhatsApp
@@ -885,30 +879,42 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
         <!-- Collections Links -->
         <div>
             <p class="font-sans text-[10px] font-bold text-[#909090] tracking-[0.22em] uppercase mb-5">Collections</p>
-            <ul class="flex flex-col gap-2.5">
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/collections/rolex">Rolex</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/collections/richard-mille">Richard Mille</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/collections/patek-philippe">Patek Philippe</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/collections/audemars-piguet">Audemars Piguet</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/collections/omega">Omega</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/collections/panerai">Panerai</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/collections/hublot">Hublot</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/collections/cartier">Cartier</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/collections/breitling">Breitling</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/collections/vacheron-constantin">Vacheron Constantin</a></li>
+            <ul class="flex flex-col gap-2.5 list-none p-0 m-0">
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/rolex/">Rolex</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/richard-mille/">Richard Mille</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/patek-philippe/">Patek Philippe</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/audemars-piguet/">Audemars Piguet</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/omega/">Omega</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/panerai/">Panerai</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/hublot/">Hublot</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/cartier/">Cartier</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/breitling/">Breitling</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/vacheron-constantin/">Vacheron Constantin</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/jaeger-lecoultre/">Jaeger-LeCoultre</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/franck-muller/">Franck Muller</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/roger-dubuis/">Roger Dubuis</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/breguet/">Breguet</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/chopard/">Chopard</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/tudor/">Tudor</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/iwc/">IWC</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/collections/bvlgari/">Bvlgari</a></li>
             </ul>
         </div>
 
-        <!-- Information Links -->
+        <!-- Information & Technical Guides -->
         <div>
             <p class="font-sans text-[10px] font-bold text-[#909090] tracking-[0.22em] uppercase mb-5">Information</p>
-            <ul class="flex flex-col gap-2.5">
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/about">About Us</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/faq">FAQ</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/shipping/">Shipping Policy</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/journal">Journal</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/reviews">Reviews</a></li>
-                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors" href="/contact">Contact</a></li>
+            <ul class="flex flex-col gap-2.5 list-none p-0 m-0">
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/about/">About Us</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/faq/">FAQ</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/shipping/">Shipping Policy</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/journal/">Journal</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/reviews/">Reviews</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/contact/">Contact</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/compare/clean-factory-vs-vs-factory/">Clean vs VS Factory</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/calibers/rolex-clone-movements-guide/">Dandong Caliber Guide</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/compare/super-clone-vs-genuine-rolex-submariner/">Submariner Clone vs Gen</a></li>
+                <li><a class="font-sans text-sm text-[#525250] hover:text-[#A88030] transition-colors duration-200 text-decoration-none" href="/tools/caliber-guide/">Interactive Caliber Grader</a></li>
             </ul>
         </div>
 
@@ -916,12 +922,12 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
         <div class="col-span-2 md:col-span-1">
             <p class="font-sans text-[10px] font-bold text-[#909090] tracking-[0.22em] uppercase mb-5">Stay Updated</p>
             <p class="font-sans text-sm text-[#525250] leading-relaxed mb-4">
-                New arrivals, QC updates, and exclusive drops — straight to your inbox.
+                New arrivals, QC updates, and exclusive drops — straight via concierge.
             </p>
-            <form action="#" method="post" class="flex flex-col gap-2">
-                <input class="w-full bg-white border border-[#D6D6D4] text-[#0F0E0C] font-sans text-sm px-4 py-2.5 placeholder:text-[#ADADAB] focus:outline-none focus:border-[#A88030] transition-colors duration-200" placeholder="your@email.com" type="email" required />
-                <button class="w-full bg-[#0F0E0C] text-white font-sans font-bold text-sm px-4 py-2.5 hover:bg-[#A88030] transition-colors duration-200 active:scale-[0.97]" type="submit">
-                    Subscribe
+            <form id="vip-drop-form" class="flex flex-col gap-2" onsubmit="var e=(this.email&&this.email.value||'').trim();if(!e)return false;window.open('https://wa.me/15716614938?text='+encodeURIComponent('Hi Max Timepieces, please add '+e+' to VIP new arrivals and QC updates.'),'_blank','noopener,noreferrer');this.reset();return false;">
+                <input name="email" class="w-full bg-white border border-[#D6D6D4] text-[#0F0E0C] font-sans text-sm px-4 py-2.5 placeholder:text-[#ADADAB] focus:outline-none focus:border-[#A88030] transition-colors duration-200" placeholder="your@email.com" type="email" required />
+                <button class="w-full bg-[#0F0E0C] text-white font-sans font-bold text-sm px-4 py-2.5 hover:bg-[#A88030] transition-colors duration-200 active:scale-[0.97] cursor-pointer" type="submit">
+                    Join VIP Drops
                 </button>
             </form>
             <p class="font-sans text-[11px] text-[#909090] mt-3">
@@ -932,25 +938,15 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 
     <!-- Trust Badges Bar -->
     <div class="border-t border-[#D6D6D4] py-4">
-        <div class="container-site px-5 lg:px-10 mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="container-site max-w-[1440px] px-5 lg:px-10 mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2.5">
-                <div class="flex gap-0.5">
-                                            <svg fill="#A88030" height="13" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 2L14.9 8.6L22 9.5L17 14.2L18.4 21.2L12 17.8L5.6 21.2L7 14.2L2 9.5L9.1 8.6L12 2Z"></path>
-                        </svg>
-                                            <svg fill="#A88030" height="13" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 2L14.9 8.6L22 9.5L17 14.2L18.4 21.2L12 17.8L5.6 21.2L7 14.2L2 9.5L9.1 8.6L12 2Z"></path>
-                        </svg>
-                                            <svg fill="#A88030" height="13" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 2L14.9 8.6L22 9.5L17 14.2L18.4 21.2L12 17.8L5.6 21.2L7 14.2L2 9.5L9.1 8.6L12 2Z"></path>
-                        </svg>
-                                            <svg fill="#A88030" height="13" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 2L14.9 8.6L22 9.5L17 14.2L18.4 21.2L12 17.8L5.6 21.2L7 14.2L2 9.5L9.1 8.6L12 2Z"></path>
-                        </svg>
-                                            <svg fill="#A88030" height="13" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 2L14.9 8.6L22 9.5L17 14.2L18.4 21.2L12 17.8L5.6 21.2L7 14.2L2 9.5L9.1 8.6L12 2Z"></path>
-                        </svg>
-                                    </div>
+                <div class="flex gap-0.5 text-[#A88030]">
+                    <svg fill="currentColor" height="13" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L14.9 8.6L22 9.5L17 14.2L18.4 21.2L12 17.8L5.6 21.2L7 14.2L2 9.5L9.1 8.6L12 2Z"></path></svg>
+                    <svg fill="currentColor" height="13" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L14.9 8.6L22 9.5L17 14.2L18.4 21.2L12 17.8L5.6 21.2L7 14.2L2 9.5L9.1 8.6L12 2Z"></path></svg>
+                    <svg fill="currentColor" height="13" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L14.9 8.6L22 9.5L17 14.2L18.4 21.2L12 17.8L5.6 21.2L7 14.2L2 9.5L9.1 8.6L12 2Z"></path></svg>
+                    <svg fill="currentColor" height="13" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L14.9 8.6L22 9.5L17 14.2L18.4 21.2L12 17.8L5.6 21.2L7 14.2L2 9.5L9.1 8.6L12 2Z"></path></svg>
+                    <svg fill="currentColor" height="13" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L14.9 8.6L22 9.5L17 14.2L18.4 21.2L12 17.8L5.6 21.2L7 14.2L2 9.5L9.1 8.6L12 2Z"></path></svg>
+                </div>
                 <span class="font-sans text-[11px] font-bold text-[#0F0E0C]">4.9 / 5</span>
                 <span class="font-sans text-[11px] text-[#909090]">· 500+ verified buyers</span>
             </div>
@@ -977,20 +973,21 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 
     <!-- Legal & IP Notice -->
     <div class="border-t border-[#D6D6D4]">
-        <div class="container-site px-5 lg:px-10 mx-auto pt-5 pb-3">
+        <div class="container-site max-w-[1440px] px-5 lg:px-10 mx-auto pt-5 pb-3">
             <p class="font-sans text-[10px] text-[#ADADAB] leading-relaxed max-w-5xl">
                 Max Timepieces sells high-quality super clone timepieces for personal collection purposes only. We are not affiliated with, authorized by, sponsored by, or in any way connected to Rolex SA, Audemars Piguet, Patek Philippe, Richard Mille, Omega SA, Cartier International, IWC, Panerai, Hublot, or any other watch manufacturer. All brand names, model names, and reference numbers are trademarks of their respective owners and are used solely for descriptive and comparative purposes. Products on this site are replica timepieces and are not genuine luxury watches.
             </p>
         </div>
-        <div class="container-site px-5 lg:px-10 mx-auto pb-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="container-site max-w-[1440px] px-5 lg:px-10 mx-auto pb-5 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p class="font-sans text-xs text-[#909090]">
                 © 2026 Max Timepieces. All rights reserved.
             </p>
-            <div class="flex items-center gap-6">
-                <a class="font-sans text-xs text-[#909090] hover:text-[#0F0E0C] transition-colors" href="/privacy/">Privacy Policy</a>
-                <a class="font-sans text-xs text-[#909090] hover:text-[#0F0E0C] transition-colors" href="/terms/">Terms</a>
-                <a class="font-sans text-xs text-[#909090] hover:text-[#0F0E0C] transition-colors" href="/shipping/">Shipping Policy</a>
-                <a class="font-sans text-xs text-[#909090] hover:text-[#0F0E0C] transition-colors" href="/ip-notice/">IP Notice</a>
+            <div class="flex items-center gap-6 flex-wrap justify-center">
+                <a class="font-sans text-xs text-[#909090] hover:text-[#0F0E0C] transition-colors duration-200 text-decoration-none" href="/privacy/">Privacy Policy</a>
+                <a class="font-sans text-xs text-[#909090] hover:text-[#0F0E0C] transition-colors duration-200 text-decoration-none" href="/terms/">Terms &amp; Conditions</a>
+                <a class="font-sans text-xs text-[#909090] hover:text-[#0F0E0C] transition-colors duration-200 text-decoration-none" href="/ip-notice/">IP Notice</a>
+                <a class="font-sans text-xs text-[#909090] hover:text-[#0F0E0C] transition-colors duration-200 text-decoration-none" href="/llms.txt">llms.txt</a>
+                <a class="font-sans text-xs text-[#909090] hover:text-[#0F0E0C] transition-colors duration-200 text-decoration-none" href="/sitemap.xml">Sitemap</a>
             </div>
         </div>
     </div>
