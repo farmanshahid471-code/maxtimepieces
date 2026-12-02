@@ -390,7 +390,7 @@
             <p class="font-sans text-sm text-[#525250] leading-relaxed mb-4">
                 New arrivals, QC updates, and exclusive drops — straight via concierge.
             </p>
-            <form id="vip-drop-form" class="flex flex-col gap-2" onsubmit="var e=(this.email&&this.email.value||'').trim();if(!e)return false;window.open('https://wa.me/15716614938?text='+encodeURIComponent('Hi Max Timepieces, please add '+e+' to VIP new arrivals and QC updates.'),'_blank','noopener,noreferrer');this.reset();return false;">
+            <form id="vip-drop-form" class="flex flex-col gap-2" onsubmit="if(window.submitVipDrop)return submitVipDrop(this);var e=(this.email&amp;&amp;this.email.value||'').trim();if(!e)return false;window.open('https://wa.me/15716614938?text='+encodeURIComponent('Hi Max Timepieces, please add '+e+' to VIP new arrivals and QC updates.'),'_blank','noopener,noreferrer');this.reset();return false;">
                 <input name="email" class="w-full bg-white border border-[#D6D6D4] text-[#0F0E0C] font-sans text-sm px-4 py-2.5 placeholder:text-[#ADADAB] focus:outline-none focus:border-[#A88030] transition-colors duration-200" placeholder="your@email.com" type="email" required />
                 <button class="w-full bg-[#0F0E0C] text-white font-sans font-bold text-sm px-4 py-2.5 hover:bg-[#A88030] transition-colors duration-200 active:scale-[0.97] cursor-pointer" type="submit">
                     Join VIP Drops
