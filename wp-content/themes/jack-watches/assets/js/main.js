@@ -89,22 +89,21 @@ document.addEventListener('DOMContentLoaded', function () {
     const postsGrid         = document.querySelector('[data-search-posts-grid]');
 
     const themeUrl = (window.MaxWatchesData && window.MaxWatchesData.theme_url) ? window.MaxWatchesData.theme_url : '/wp-content/themes/jack-watches';
-    const ajaxUrl  = (window.MaxWatchesData && window.MaxWatchesData.ajax_url)  ? window.MaxWatchesData.ajax_url  : '/wp-admin/admin-ajax.php';
     const placeholderImg = themeUrl + '/assets/images/placeholder.webp';
 
     // Static collections catalog mapping
     const brandCollections = [
         { name: 'Rolex', slug: 'rolex', count: '532 models', image: themeUrl + '/assets/images/watch-rolex-submariner-super-clone.webp' },
-        { name: 'Audemars Piguet', slug: 'audemars-piguet', count: '453 models', image: themeUrl + '/assets/images/watch-ap-royal-oak-super-clone.webp' },
-        { name: 'Patek Philippe', slug: 'patek-philippe', count: '129 models', image: themeUrl + '/assets/images/watch-patek-philippe-nautilus-super-clone.webp' },
-        { name: 'Cartier', slug: 'cartier', count: '115 models', image: themeUrl + '/assets/images/cartier-santos.jpg' },
-        { name: 'Richard Mille', slug: 'richard-mille', count: '99 models', image: themeUrl + '/assets/images/watch-richard-mille-rm11-super-clone.webp' },
-        { name: 'Hublot', slug: 'hublot', count: '97 models', image: themeUrl + '/assets/images/hublot.jpg' },
-        { name: 'Omega', slug: 'omega', count: '87 models', image: themeUrl + '/assets/images/watch-omega-seamaster-super-clone.webp' },
-        { name: 'Vacheron Constantin', slug: 'vacheron-constantin', count: '38 models', image: placeholderImg },
-        { name: 'Tudor', slug: 'tudor', count: '32 models', image: placeholderImg },
-        { name: 'Panerai', slug: 'panerai', count: '23 models', image: themeUrl + '/assets/images/watch-panerai-luminor-super-clone.webp' },
-        { name: 'Breitling', slug: 'breitling', count: '12 models', image: placeholderImg }
+        { name: 'Audemars Piguet', slug: 'audemars-piguet', count: '189 models', image: themeUrl + '/assets/images/watch-ap-royal-oak-super-clone.webp' },
+        { name: 'Patek Philippe', slug: 'patek-philippe', count: '143 models', image: themeUrl + '/assets/images/watch-patek-philippe-nautilus-super-clone.webp' },
+        { name: 'Cartier', slug: 'cartier', count: '150 models', image: themeUrl + '/assets/images/cartier-santos.jpg' },
+        { name: 'Richard Mille', slug: 'richard-mille', count: '115 models', image: themeUrl + '/assets/images/watch-richard-mille-rm11-super-clone.webp' },
+        { name: 'Hublot', slug: 'hublot', count: '136 models', image: themeUrl + '/assets/images/hublot.jpg' },
+        { name: 'Omega', slug: 'omega', count: '116 models', image: themeUrl + '/assets/images/watch-omega-seamaster-super-clone.webp' },
+        { name: 'Vacheron Constantin', slug: 'vacheron-constantin', count: '43 models', image: 'https://res.cloudinary.com/vccwvvwb/image/upload/jack-watches/products/vacheron-constantin-overseas-6000v-tourbillon-burgundy-red-dial-best-replica-0.webp' },
+        { name: 'Tudor', slug: 'tudor', count: '34 models', image: 'https://res.cloudinary.com/vccwvvwb/image/upload/jack-watches/products/tudor-black-bay-54-lagoon-blue-dial-jubilee-bracelet-best-1-1-best-replica-0.webp' },
+        { name: 'Panerai', slug: 'panerai', count: '45 models', image: themeUrl + '/assets/images/watch-panerai-luminor-super-clone.webp' },
+        { name: 'Breitling', slug: 'breitling', count: '17 models', image: 'https://res.cloudinary.com/vccwvvwb/image/upload/jack-watches/products/breitling-superocean-rainbow-white-dial-a17375a61a1s1-white-rubber-strap-11-best-replica-0.webp' }
     ];
 
     // Static Buyer Guides mapping
@@ -126,11 +125,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     let cachedProducts = null;
     let searchDebounceTimer = null;
-    let searchAbortController = null;
 
     function getSearchProducts() {
         if (cachedProducts && cachedProducts.length > 0) return Promise.resolve(cachedProducts);
-        return fetch(themeUrl + '/assets/data/products_detail.json')
+        return fetch('/assets/data/search_index.json')
             .then(res => res.json())
             .then(data => {
                 if (Array.isArray(data)) {
@@ -168,10 +166,6 @@ document.addEventListener('DOMContentLoaded', function () {
         searchModal.classList.remove('is-open');
         searchModal.classList.add('hidden');
         document.body.style.overflow = '';
-        if (searchAbortController) {
-            searchAbortController.abort();
-            searchAbortController = null;
-        }
     }
 
     function resetSearchUI() {
@@ -318,26 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        if (searchAbortController) {
-            searchAbortController.abort();
-        }
-        searchAbortController = new AbortController();
-
-        fetch(ajaxUrl + '?action=jack_search_watches&term=' + encodeURIComponent(query), {
-            signal: searchAbortController.signal
-        })
-        .then(res => res.json())
-        .then(res => {
-            if (res && res.success && res.data) {
-                renderSearchResults(res.data, query);
-            } else {
-                executeLocalFallback(query);
-            }
-        })
-        .catch(err => {
-            if (err.name === 'AbortError') return;
-            executeLocalFallback(query);
-        });
+        executeLocalFallback(query);
     }
 
     searchTriggers.forEach(btn => btn.addEventListener('click', openSearch));
