@@ -4,9 +4,12 @@
 User-agent: *
 Allow: /
 Disallow: /wp-admin/
-Disallow: /wp-includes/
 Disallow: /wp-json/
-Disallow: /*?*
+Disallow: /search/
+Disallow: /*?s=
+Disallow: /*?preview=
+Disallow: /*?replytocom=
 Disallow: /*&preview=true
 
+Sitemap: https://maxtimepieces.com/sitemap_index.xml
 Sitemap: https://maxtimepieces.com/sitemap.xml
