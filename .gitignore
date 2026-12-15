@@ -10,3 +10,4 @@ tmp/
 *oauth*.json
 *credentials*.json
 *secret*.json
+assets/data/products_detail.json
