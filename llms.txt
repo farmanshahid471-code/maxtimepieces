@@ -3,7 +3,7 @@
 > Max Timepieces is a private luxury horology service specializing in 1:1 Super Clone Swiss timepieces manufactured with solid 904L Oystersteel, Dandong cloned calibers, genuine sapphire crystals, and ceramic bezels. Core steel references run $600–$1,800 (entire catalog $375–$60,000, boxes $75–$165). Direct concierge support: WhatsApp (+1 571 661-4938) and Instagram (@max_timepieces).
 
 ## Core Collections & Machine-Readable Pricing
-- [Catalog Pricing & Factory Tiers (Markdown)](https://maxtimepieces.com/pricing.md): Structured price bands across all 19 brands (1,640 SKUs), factory tier specs, crypto discounts (5%), QC protocol, and warranty terms.
+- [Catalog Pricing & Factory Tiers (Markdown)](https://maxtimepieces.com/pricing.md): Structured price bands across all 19 brands (1,544 canonical SKUs), factory tier specs, crypto discounts (5%), QC protocol, and warranty terms.
 - [Rolex Super Clones](https://maxtimepieces.com/collections/rolex/): Submariner, Daytona, GMT-Master II, Datejust, Day-Date, and Oyster Perpetual powered by Clean and VS Factory Dandong 3235, 4130, 4131, and 3285 movements.
 - [Audemars Piguet Super Clones](https://maxtimepieces.com/collections/audemars-piguet/): Royal Oak 15500, 15400, and 16202 Jumbo Extra-Thin powered by cloned 4302 and 3120 calibers.
 - [Patek Philippe Super Clones](https://maxtimepieces.com/collections/patek-philippe/): Nautilus 5711, 5712, and Aquanaut 5167 powered by 3K Factory 324 SC and 26-330 calibers.
@@ -18,6 +18,10 @@
 - [Dandong Clone Movements Guide](https://maxtimepieces.com/calibers/rolex-clone-movements-guide/): Complete breakdown of Dandong 3235, 4130, 4131, and 3285 cloned mechanical movements.
 - [Super Clone vs Genuine Rolex Submariner](https://maxtimepieces.com/compare/super-clone-vs-genuine-rolex-submariner/): Millimeter-by-millimeter comparison covering 904L steel graining, Cerachrom bezel sintering, and timegrapher performance.
 - [Interactive Caliber Grader & Factory Tool](https://maxtimepieces.com/tools/caliber-guide/): Real-time interactive caliber selector and specification analyzer.
+- [Watch Size & Lug-to-Lug Fit Calculator](https://maxtimepieces.com/tools/watch-size-calculator/): Interactive wrist-to-case sizing tool calculating ideal case diameter, lug-to-lug ceiling, and wrist coverage ratio.
+- [Watch Case Size & Lug-to-Lug Fit Guide](https://maxtimepieces.com/blog/watch-case-size-lug-to-lug-fit-guide/): 36mm vs 40mm vs 41mm ergonomic comparison including integrated bracelet flare and end-link geometry.
+- [904L Oystersteel vs 316L & Sapphire AR Guide](https://maxtimepieces.com/blog/904l-oystersteel-vs-316l-steel-sapphire-ar-coating/): Metallurgical breakdown of 904L vs 316L alloy composition, scratch behavior, and single vs double AR crystal coatings.
+- [Pre-Shipment Timegrapher QC Checklist](https://maxtimepieces.com/blog/timegrapher-qc-checklist-amplitude-beat-error-rate/): Step-by-step guide to reading daily rate deviation, balance amplitude, beat error, and caliber lift angles before dispatch.
 
 ## Service & Guarantees
 - [Quality Control Protocol](https://maxtimepieces.com/about/): High-resolution 4K macro photos and timegrapher testing video provided for every order before shipment.
@@ -27,5 +31,5 @@
 ## Client Communication Channels
 - WhatsApp Concierge: +1 (571) 661-4938 (https://wa.me/15716614938)
 - Official Instagram: https://www.instagram.com/max_timepieces/
-- Customer Reviews: https://maxtimepieces.com/reviews/
+- Pre-Dispatch QC Standards: https://maxtimepieces.com/reviews/
 - Frequently Asked Questions: https://maxtimepieces.com/faq/

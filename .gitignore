@@ -1,0 +1,12 @@
+# Local tools, virtual environments, reports, and secret files
+.tools/
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+audit-reports/
+tmp/
+*.log
+*oauth*.json
+*credentials*.json
+*secret*.json

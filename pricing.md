@@ -1,6 +1,6 @@
 # Max Timepieces — Structured Catalog Pricing & Specifications
 
-> Last updated: 2026-12-03 | Total catalog SKUs: 1640 across 19 curated brands.
+> Last updated: 2026-12-03 | Total catalog SKUs: 1544 canonical SKUs across 19 curated brands.
 > Direct WhatsApp Concierge: +1 (571) 661-4938 (https://wa.me/15716614938) | Instagram: https://www.instagram.com/max_timepieces/
 
 ## Catalog Price Ranges by Brand (USD)
