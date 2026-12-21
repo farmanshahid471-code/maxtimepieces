@@ -490,4 +490,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }, { passive: true });
     }
 
+    // ─── 13. WhatsApp Conversion Event Tracking (Microsoft Clarity) ──────────
+    document.addEventListener('click', (e) => {
+        const a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me"]') : null;
+        if (a && typeof window.clarity === 'function') {
+            window.clarity('event', 'whatsapp_click');
+            window.clarity('set', 'wa_source', window.location.pathname);
+        }
+    });
+
 });

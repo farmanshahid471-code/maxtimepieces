@@ -2,18 +2,22 @@
   Link: </llms.txt>; rel="help"
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Vary: Accept-Encoding
 
 /pricing.md
   Content-Type: text/markdown; charset=utf-8
   Cache-Control: public, max-age=3600
+  X-Robots-Tag: noindex
 
 /llms.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600
+  X-Robots-Tag: noindex
 
 /llms-full.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600
+  X-Robots-Tag: noindex
 
 /style.css
   Cache-Control: public, max-age=86400
@@ -29,3 +33,4 @@
 
 /assets/data/*
   Cache-Control: public, max-age=3600
+  X-Robots-Tag: noindex
