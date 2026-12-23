@@ -1,4 +1,4 @@
-# Exclude internal tooling, agent configs, raw source scripts, and reports from Cloudflare static assets
+# Exclude internal tooling, agent configs, raw source scripts, internal markdown reports, and reports from Cloudflare static assets
 .git/
 .github/
 .agents/
@@ -9,7 +9,10 @@ __pycache__/
 audit-reports/
 AGENTS.md
 GEMINI.md
+*.md
+!pricing.md
 *.py
 *.pyc
 *.log
 assets/data/products_detail.json
+products_detail.json
