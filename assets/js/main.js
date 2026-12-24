@@ -1,30 +1,85 @@
 /**
  * Max Timepieces - Main Interactive Theme Script
- * Version 2.0.0 - Unified Header/Search/Collections/CRO
+ * Version 2.1.0 - Desktop 4-Col Mega Menu, Mobile Accordion Dropdown,
+ * Mobile/Desktop Search Modal ("See all results for ..."), and Full Paginated /search/?q=...
  */
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // 1. Mobile Menu Drawer
+    // 1. Mobile Full-Width Dropdown Menu + Collapsible Collections Accordion
     const mobileMenuBtn        = document.querySelector('[data-mobile-menu-trigger]');
+    const mobileIconOpen       = document.querySelector('[data-mobile-icon-open]');
+    const mobileIconClose      = document.querySelector('[data-mobile-icon-close]');
     const mobileDrawer         = document.querySelector('[data-mobile-drawer]');
-    const mobileDrawerClose    = document.querySelector('[data-mobile-drawer-close]');
     const mobileDrawerBackdrop = document.querySelector('[data-mobile-drawer-backdrop]');
+    const mobileColToggle      = document.querySelector('[data-mobile-collections-toggle]');
+    const mobileColPanel       = document.querySelector('[data-mobile-collections-panel]');
+    const mobileColChevron     = document.querySelector('[data-mobile-collections-chevron]');
+
+    const fabEl                = document.getElementById('whatsapp-fab-container');
+
+    function setFabHidden(hidden) {
+        if (!fabEl) return;
+        if (hidden) {
+            fabEl.style.setProperty('display', 'none', 'important');
+        } else {
+            fabEl.style.removeProperty('display');
+            if (!fabEl.classList.contains('hidden')) {
+                fabEl.style.setProperty('display', 'flex', 'important');
+            }
+        }
+    }
+
+    function isMobileMenuOpen() {
+        return !!(mobileDrawer && !mobileDrawer.classList.contains('hidden'));
+    }
 
     function openMobileMenu() {
-        if (mobileDrawer) mobileDrawer.classList.add('is-open');
+        closeSearch();
+        if (mobileDrawer) {
+            mobileDrawer.classList.remove('hidden');
+            mobileDrawer.classList.add('is-open');
+        }
         if (mobileDrawerBackdrop) mobileDrawerBackdrop.classList.remove('hidden');
+        if (mobileIconOpen) mobileIconOpen.classList.add('hidden');
+        if (mobileIconClose) mobileIconClose.classList.remove('hidden');
+        if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('overlay-open');
+        setFabHidden(true);
         document.body.style.overflow = 'hidden';
     }
+
     function closeMobileMenu() {
-        if (mobileDrawer) mobileDrawer.classList.remove('is-open');
+        if (mobileDrawer) {
+            mobileDrawer.classList.remove('is-open');
+            mobileDrawer.classList.add('hidden');
+        }
         if (mobileDrawerBackdrop) mobileDrawerBackdrop.classList.add('hidden');
+        if (mobileIconOpen) mobileIconOpen.classList.remove('hidden');
+        if (mobileIconClose) mobileIconClose.classList.add('hidden');
+        if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('overlay-open');
+        setFabHidden(false);
         document.body.style.overflow = '';
     }
 
-    if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openMobileMenu);
-    if (mobileDrawerClose) mobileDrawerClose.addEventListener('click', closeMobileMenu);
+    if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', () => {
+            isMobileMenuOpen() ? closeMobileMenu() : openMobileMenu();
+        });
+    }
     if (mobileDrawerBackdrop) mobileDrawerBackdrop.addEventListener('click', closeMobileMenu);
+
+    if (mobileColToggle && mobileColPanel) {
+        mobileColToggle.addEventListener('click', () => {
+            const expanded = mobileColToggle.getAttribute('aria-expanded') === 'true';
+            mobileColToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+            mobileColPanel.classList.toggle('hidden', expanded);
+            if (mobileColChevron) {
+                mobileColChevron.style.transform = expanded ? '' : 'rotate(180deg)';
+            }
+        });
+    }
 
     // 2. Collections 4-Column Mega Menu (Desktop)
     const collectionsContainer = document.querySelector('[data-collections-container]');
@@ -33,16 +88,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (collectionsTrigger && collectionsDropdown) {
         let hideTimeout = null;
+        let lastHoverOpenAt = 0;
 
-        function showMegaMenu() {
+        function showMegaMenu(fromHover) {
             if (hideTimeout) clearTimeout(hideTimeout);
+            const wasHidden = collectionsDropdown.classList.contains('hidden');
             collectionsDropdown.classList.remove('hidden');
+            collectionsTrigger.setAttribute('aria-expanded', 'true');
             const chevron = collectionsTrigger.querySelector('svg');
             if (chevron) chevron.style.transform = 'rotate(180deg)';
+            if (fromHover && wasHidden) lastHoverOpenAt = Date.now();
         }
         function hideMegaMenu() {
             hideTimeout = setTimeout(() => {
                 collectionsDropdown.classList.add('hidden');
+                collectionsTrigger.setAttribute('aria-expanded', 'false');
                 const chevron = collectionsTrigger.querySelector('svg');
                 if (chevron) chevron.style.transform = '';
             }, 180);
@@ -50,33 +110,41 @@ document.addEventListener('DOMContentLoaded', function () {
 
         collectionsTrigger.addEventListener('click', e => {
             e.stopPropagation();
-            collectionsDropdown.classList.contains('hidden') ? showMegaMenu() : hideMegaMenu();
+            if (collectionsDropdown.classList.contains('hidden')) {
+                showMegaMenu(false);
+            } else if (Date.now() - lastHoverOpenAt > 350) {
+                hideMegaMenu();
+            }
         });
 
         if (collectionsContainer) {
-            collectionsContainer.addEventListener('mouseenter', showMegaMenu);
+            collectionsContainer.addEventListener('mouseenter', () => showMegaMenu(true));
             collectionsContainer.addEventListener('mouseleave', hideMegaMenu);
         }
-        collectionsDropdown.addEventListener('mouseenter', showMegaMenu);
+        collectionsDropdown.addEventListener('mouseenter', () => showMegaMenu(false));
         collectionsDropdown.addEventListener('mouseleave', hideMegaMenu);
 
         document.addEventListener('click', e => {
             if (!collectionsDropdown.contains(e.target) && !collectionsTrigger.contains(e.target)) {
                 collectionsDropdown.classList.add('hidden');
+                collectionsTrigger.setAttribute('aria-expanded', 'false');
                 const chevron = collectionsTrigger.querySelector('svg');
                 if (chevron) chevron.style.transform = '';
             }
         });
     }
 
-    // 3. Full-Screen Live Multi-Category Search + /search/?q=... Page Engine
+    // 3. Full-Screen Live Multi-Category Search + /search/?q=... Paginated Page Engine
     const searchTriggers = document.querySelectorAll('[data-search-trigger]');
     const searchModal    = document.querySelector('[data-search-modal]');
+    const searchForm     = document.querySelector('[data-search-form]');
     const searchClose    = document.querySelector('[data-search-close]');
     const searchInput    = document.querySelector('[data-search-input]');
 
     const emptyState     = document.querySelector('[data-search-empty-state]');
     const noResultsState = document.querySelector('[data-search-no-results]');
+    const viewAllWrap    = document.querySelector('[data-search-view-all-wrap]');
+    const viewAllBtn     = document.querySelector('[data-search-view-all-btn]');
     const colSection     = document.querySelector('[data-search-collections-section]');
     const colGrid        = document.querySelector('[data-search-collections-grid]');
     const prodSection    = document.querySelector('[data-search-products-section]');
@@ -98,7 +166,11 @@ document.addEventListener('DOMContentLoaded', function () {
             .replace(/'/g, '&#39;');
     }
 
-    // Exact active post-consolidation counts with clean local unwatermarked WebP thumbnails
+    function parsePriceNum(priceStr) {
+        const n = parseInt(String(priceStr || '').replace(/[^\d]/g, ''), 10);
+        return Number.isFinite(n) ? n : 900;
+    }
+
     const brandCollections = [
         { name: 'Rolex', slug: 'rolex', count: '519 models', image: '/assets/images/watch-rolex-submariner-super-clone.webp' },
         { name: 'Audemars Piguet', slug: 'audemars-piguet', count: '161 models', image: '/assets/images/watch-ap-royal-oak-super-clone.webp' },
@@ -176,10 +248,12 @@ document.addEventListener('DOMContentLoaded', function () {
             const target = ((p.name || '') + ' ' + (p.brand || '') + ' ' + (p.slug || '')).toLowerCase();
             if (tokens.every(token => target.includes(token))) {
                 allMatched.push({
+                    idx:   i,
                     title: p.name,
                     brand: p.brand || 'ROLEX',
                     slug:  p.slug,
                     price: p.price || '$900',
+                    priceNum: parsePriceNum(p.price),
                     image: (p.images && p.images[0]) ? p.images[0] : placeholderImg,
                     url:   '/products/' + p.slug + '/'
                 });
@@ -199,9 +273,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function openSearch() {
+        closeMobileMenu();
         if (!searchModal) return;
         searchModal.classList.remove('hidden');
         searchModal.classList.add('is-open');
+        document.body.classList.add('overlay-open');
+        setFabHidden(true);
         document.body.style.overflow = 'hidden';
         if (searchInput) {
             setTimeout(() => searchInput.focus(), 80);
@@ -217,11 +294,14 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!searchModal) return;
         searchModal.classList.remove('is-open');
         searchModal.classList.add('hidden');
+        document.body.classList.remove('overlay-open');
+        setFabHidden(false);
         document.body.style.overflow = '';
     }
 
     function resetSearchUI() {
         if (emptyState) emptyState.classList.remove('hidden');
+        if (viewAllWrap) viewAllWrap.classList.add('hidden');
         if (noResultsState) {
             noResultsState.classList.add('hidden');
             noResultsState.innerHTML = '';
@@ -239,14 +319,16 @@ document.addEventListener('DOMContentLoaded', function () {
         const products    = data.products || [];
         const posts       = data.posts || [];
         const totalCount  = data.total_count || products.length;
+        const fullSearchUrl = '/search/?q=' + encodeURIComponent(query);
 
         if (collections.length === 0 && products.length === 0 && posts.length === 0) {
             if (emptyState) emptyState.classList.add('hidden');
+            if (viewAllWrap) viewAllWrap.classList.add('hidden');
             if (colSection) colSection.classList.add('hidden');
             if (prodSection) prodSection.classList.add('hidden');
             if (postsSection) postsSection.classList.add('hidden');
             if (noResultsState) {
-                noResultsState.innerHTML = '<p class="text-base text-[#14181A] font-semibold mb-2">No direct model matches found.</p><p class="text-xs text-[#525250]">Try checking spelling or search by brand name like "Rolex", "Patek", or "Submariner".</p>';
+                noResultsState.innerHTML = '<p class="text-base text-[#14181A] font-semibold mb-2">No direct model matches found for "' + escapeHtml(query) + '".</p><p class="text-xs text-[#525250] mb-4">Try checking spelling or search by model like "Datejust", "Submariner", or "Nautilus".</p><a href="' + fullSearchUrl + '" class="inline-flex items-center px-5 py-2.5 bg-[#0F5132] text-white font-sans text-xs font-bold uppercase tracking-wider rounded">Open Search Page &rarr;</a>';
                 noResultsState.classList.remove('hidden');
             }
             return;
@@ -254,6 +336,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (emptyState) emptyState.classList.add('hidden');
         if (noResultsState) noResultsState.classList.add('hidden');
+
+        // Always show prominent "See all results for <Query>" button at top of results (critical for mobile!)
+        if (viewAllWrap && viewAllBtn) {
+            viewAllBtn.href = fullSearchUrl;
+            viewAllBtn.textContent = totalCount > 0
+                ? `See all ${totalCount} results for "${query}" →`
+                : `See all results for "${query}" →`;
+            viewAllWrap.classList.remove('hidden');
+        }
 
         if (collections.length > 0 && colSection && colGrid) {
             colGrid.innerHTML = collections.map(col => `
@@ -290,10 +381,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 </a>
             `).join('');
 
-            const moreCount = Math.max(0, totalCount - 8);
             if (refineLink && moreText) {
-                refineLink.href = '/search/?q=' + encodeURIComponent(query);
-                moreText.textContent = moreCount > 0 ? `+${moreCount} more - view all results` : 'View all matching results';
+                refineLink.href = fullSearchUrl;
+                moreText.textContent = `See all ${totalCount} results for "${query}" →`;
             }
             prodSection.classList.remove('hidden');
         } else if (prodSection) {
@@ -336,6 +426,16 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    if (searchForm && searchInput) {
+        searchForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const q = searchInput.value.trim();
+            if (q.length >= 1) {
+                window.location.href = '/search/?q=' + encodeURIComponent(q);
+            }
+        });
+    }
+
     document.addEventListener('click', function (e) {
         const quickBtn = e.target.closest('[data-search-quick]');
         if (quickBtn && searchInput) {
@@ -356,102 +456,174 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             searchDebounceTimer = setTimeout(() => {
                 runLiveSearch(query);
-            }, 180);
-        });
-        searchInput.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                const q = this.value.trim();
-                if (q.length >= 2) {
-                    window.location.href = '/search/?q=' + encodeURIComponent(q);
-                }
-            }
+            }, 160);
         });
     }
 
-    // 4. Dedicated /search/?q=... Results Page Renderer
+    // 4. Dedicated /search/?q=... Full Sortable & Paginated Results Page Renderer
     (function initDedicatedSearchPage() {
         if (!window.location.pathname.startsWith('/search')) return;
-        const pageForm = document.querySelector('form[action*="/search"], main ~ form, section form input[name="q"]')?.closest('form');
-        const pageInput = document.querySelector('section input[name="q"], input[name="q"]');
+        const pageForm = document.querySelector('section form');
+        const pageInput = pageForm ? pageForm.querySelector('input[name="q"]') : document.querySelector('input[name="q"]');
         const mainContainer = document.querySelector('main .container-site') || document.querySelector('main');
         if (!mainContainer) return;
 
+        const pageSize = 24;
+        let activeQuery = '';
+        let activeRes = null;
+        let currentSort = 'default';
+        let currentPage = 1;
+
+        function getSortedProducts(list) {
+            const arr = list.slice();
+            if (currentSort === 'price-asc') arr.sort((a, b) => a.priceNum - b.priceNum);
+            else if (currentSort === 'price-desc') arr.sort((a, b) => b.priceNum - a.priceNum);
+            else if (currentSort === 'name-asc') arr.sort((a, b) => a.title.localeCompare(b.title));
+            return arr;
+        }
+
+        function renderSearchPageView() {
+            if (!activeRes) return;
+            const q = activeQuery;
+            const sortedProds = getSortedProducts(activeRes.products);
+            const total = sortedProds.length;
+            const totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+            const start = (currentPage - 1) * pageSize;
+            const end = Math.min(total, start + pageSize);
+            const slice = sortedProds.slice(start, end);
+
+            if (total === 0 && activeRes.collections.length === 0 && activeRes.posts.length === 0) {
+                mainContainer.innerHTML = `
+                    <div class="text-center py-20 bg-white border border-[#E4DFD1] p-8 sm:p-10 max-w-xl mx-auto shadow-sm">
+                        <h1 class="font-display text-3xl font-bold text-[#14181A] mb-3">No matches for "${escapeHtml(q)}"</h1>
+                        <p class="font-sans text-sm text-[#525250] mb-6">Try searching by model (Datejust, Submariner, Daytona, Nautilus) or reference number (126610LN, 116500LN, 15500).</p>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <a href="/collections/" class="inline-flex items-center px-6 py-3 min-h-[44px] bg-[#0F5132] text-white font-sans text-xs font-bold uppercase tracking-widest">Browse Collections</a>
+                            <a href="https://wa.me/15716614938?text=${encodeURIComponent('Hi Max Timepieces [SEARCH], can you source ' + q + '?')}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-6 py-3 min-h-[44px] border border-[#7C5B16] text-[#7C5B16] font-sans text-xs font-bold uppercase tracking-widest">Ask Concierge to Source</a>
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            let html = `
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-4 border-b border-[#E4DFD1]">
+                    <div>
+                        <p class="font-sans text-[11px] font-bold tracking-[0.2em] text-[#7C5B16] uppercase mb-1">Catalog Search</p>
+                        <h1 class="font-display text-3xl sm:text-4xl font-bold text-[#14181A]">Results for "${escapeHtml(q)}"</h1>
+                        <p class="font-sans text-xs text-[#525250] mt-1">${total > 0 ? `Showing ${start + 1}-${end} of ${total} timepieces` : 'Matching collections and guides'}</p>
+                    </div>
+                    ${total > 1 ? `
+                    <div class="flex items-center gap-2">
+                        <label for="search-sort-select" class="font-sans text-[11px] font-bold text-[#525250] uppercase tracking-wider">Sort</label>
+                        <select id="search-sort-select" class="bg-white border border-[#D6D6D4] font-sans text-xs font-semibold text-[#14181A] px-3 py-2 min-h-[40px] cursor-pointer">
+                            <option value="default" ${currentSort === 'default' ? 'selected' : ''}>Default</option>
+                            <option value="price-asc" ${currentSort === 'price-asc' ? 'selected' : ''}>Price: Low to High</option>
+                            <option value="price-desc" ${currentSort === 'price-desc' ? 'selected' : ''}>Price: High to Low</option>
+                            <option value="name-asc" ${currentSort === 'name-asc' ? 'selected' : ''}>Name: A-Z</option>
+                        </select>
+                    </div>` : ''}
+                </div>`;
+
+            if (slice.length > 0) {
+                html += `<div class="mb-10"><div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">` +
+                    slice.map(p => `
+                        <a href="${escapeHtml(p.url)}" class="group bg-white border border-[#E4DFD1] hover:border-[#0F5132] block transition-all">
+                            <div class="aspect-square overflow-hidden relative bg-[#EDE8DA]">
+                                <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" width="400" height="400" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='${placeholderImg}'">
+                                <div class="absolute top-2.5 left-2.5"><span class="bg-gold text-white font-sans text-[9px] font-bold tracking-widest uppercase px-2 py-1">QC Ready</span></div>
+                            </div>
+                            <div class="p-3 sm:p-4">
+                                <p class="font-sans text-[10px] font-bold text-[#525250] uppercase tracking-wider mb-1">${escapeHtml(p.brand)}</p>
+                                <p class="font-display text-[13px] sm:text-[15px] font-bold text-[#14181A] group-hover:text-[#0F5132] line-clamp-2 mb-2 min-h-[36px] leading-snug">${escapeHtml(p.title)}</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="font-sans text-xs sm:text-[13px] font-bold text-[#7C5B16]">${escapeHtml(p.price)}</span>
+                                    <span class="text-[#525250] group-hover:text-[#0F5132] text-xs font-bold">&rarr;</span>
+                                </div>
+                            </div>
+                        </a>`).join('') + `</div>`;
+
+                if (totalPages > 1) {
+                    let pageBtns = '';
+                    for (let p = 1; p <= totalPages; p++) {
+                        if (totalPages > 7 && p > 2 && p < totalPages - 1 && Math.abs(p - currentPage) > 1) {
+                            if (p === 3 || p === totalPages - 2) pageBtns += '<span class="px-1 text-xs text-[#525250]">...</span>';
+                            continue;
+                        }
+                        const cls = p === currentPage
+                            ? 'search-page-btn min-w-[38px] h-10 border bg-[#0F0E0C] text-white border-[#0F0E0C] font-sans text-xs font-bold cursor-pointer'
+                            : 'search-page-btn min-w-[38px] h-10 border border-[#D6D6D4] bg-white text-[#14181A] hover:border-[#0F5132] font-sans text-xs font-bold cursor-pointer';
+                        pageBtns += `<button type="button" data-search-page="${p}" class="${cls}">${p}</button>`;
+                    }
+                    html += `
+                        <div class="mt-10 flex flex-wrap items-center justify-center gap-2">
+                            <button type="button" data-search-page="${Math.max(1, currentPage - 1)}" ${currentPage === 1 ? 'disabled' : ''} class="px-4 h-10 border border-[#D6D6D4] bg-white text-[#14181A] font-sans text-xs font-bold uppercase tracking-wider disabled:opacity-40 cursor-pointer">&larr; Prev</button>
+                            ${pageBtns}
+                            <button type="button" data-search-page="${Math.min(totalPages, currentPage + 1)}" ${currentPage === totalPages ? 'disabled' : ''} class="px-4 h-10 border border-[#D6D6D4] bg-white text-[#14181A] font-sans text-xs font-bold uppercase tracking-wider disabled:opacity-40 cursor-pointer">Next &rarr;</button>
+                        </div>`;
+                }
+                html += `</div>`;
+            }
+
+            if (activeRes.collections.length > 0) {
+                html += `<div class="mb-10"><h2 class="font-sans text-xs font-bold tracking-[0.18em] text-[#525250] uppercase mb-4">Matching Collections</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">` +
+                    activeRes.collections.map(c => `
+                        <a href="/collections/${escapeHtml(c.slug)}/" class="group bg-white border border-[#E4DFD1] hover:border-[#0F5132] p-4 flex items-center justify-between gap-4 transition-colors">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img src="${escapeHtml(c.image)}" alt="${escapeHtml(c.name)}" width="56" height="56" class="w-14 h-14 object-contain bg-[#FBF9F3] border border-[#E4DFD1] p-1 flex-shrink-0">
+                                <div class="min-w-0">
+                                    <p class="font-display text-lg font-bold text-[#14181A] group-hover:text-[#0F5132] truncate">${escapeHtml(c.name)}</p>
+                                    <p class="font-sans text-xs text-[#525250]">${escapeHtml(c.count)}</p>
+                                </div>
+                            </div>
+                            <span class="text-[#525250] group-hover:text-[#0F5132] font-bold">&rarr;</span>
+                        </a>`).join('') + `</div></div>`;
+            }
+
+            if (activeRes.posts.length > 0) {
+                html += `<div><h2 class="font-sans text-xs font-bold tracking-[0.18em] text-[#525250] uppercase mb-4">Related Guides</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-4">` +
+                    activeRes.posts.map(g => `
+                        <a href="${escapeHtml(g.url)}" class="bg-white border border-[#E4DFD1] hover:border-[#0F5132] p-4 flex items-center justify-between gap-4 transition-colors">
+                            <div>
+                                <p class="font-sans text-sm font-bold text-[#14181A]">${escapeHtml(g.title)}</p>
+                                <p class="font-sans text-xs text-[#525250] mt-1">${escapeHtml(g.date)}</p>
+                            </div>
+                            <span class="text-[#525250] font-bold">&rarr;</span>
+                        </a>`).join('') + `</div></div>`;
+            }
+
+            mainContainer.innerHTML = html;
+
+            const sortEl = document.getElementById('search-sort-select');
+            if (sortEl) {
+                sortEl.addEventListener('change', () => {
+                    currentSort = sortEl.value;
+                    currentPage = 1;
+                    renderSearchPageView();
+                });
+            }
+            mainContainer.querySelectorAll('[data-search-page]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (btn.disabled) return;
+                    currentPage = parseInt(btn.getAttribute('data-search-page'), 10) || 1;
+                    renderSearchPageView();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+        }
+
         function executePageSearch(rawQuery) {
             const q = String(rawQuery || '').trim();
+            activeQuery = q;
+            currentPage = 1;
             if (pageInput && pageInput.value !== q) pageInput.value = q;
             if (!q) return;
+            document.title = `Search: ${q} | Max Timepieces`;
 
             mainContainer.innerHTML = '<div class="py-12 text-center font-sans text-sm text-[#525250]">Searching catalog for "' + escapeHtml(q) + '"...</div>';
             getSearchProducts().then(products => {
-                const res = computeMatches(products, q);
-                const total = res.total_count;
-                if (total === 0 && res.collections.length === 0 && res.posts.length === 0) {
-                    mainContainer.innerHTML = `
-                        <div class="text-center py-20 bg-white border border-[#E4DFD1] p-10 max-w-xl mx-auto shadow-sm">
-                            <h1 class="font-display text-3xl font-bold text-[#14181A] mb-3">No matches for "${escapeHtml(q)}"</h1>
-                            <p class="font-sans text-sm text-[#525250] mb-6">Try searching by brand (Rolex, Omega, Cartier, Patek) or reference number (126610LN, 116500LN, 15500).</p>
-                            <div class="flex flex-wrap justify-center gap-3">
-                                <a href="/collections/" class="inline-flex items-center px-6 py-3 min-h-[44px] bg-[#0F5132] text-white font-sans text-xs font-bold uppercase tracking-widest">Browse Collections</a>
-                                <a href="https://wa.me/15716614938?text=${encodeURIComponent('Hi Max Timepieces [SEARCH], can you source ' + q + '?')}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-6 py-3 min-h-[44px] border border-[#7C5B16] text-[#7C5B16] font-sans text-xs font-bold uppercase tracking-widest">Ask Concierge to Source</a>
-                            </div>
-                        </div>`;
-                    return;
-                }
-
-                let html = `
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-[#E4DFD1]">
-                        <div>
-                            <p class="font-sans text-[11px] font-bold tracking-[0.2em] text-[#7C5B16] uppercase mb-1">Catalog Search</p>
-                            <h1 class="font-display text-3xl sm:text-4xl font-bold text-[#14181A]">Results for "${escapeHtml(q)}"</h1>
-                        </div>
-                        <p class="font-sans text-sm font-semibold text-[#525250]">${total} timepiece${total === 1 ? '' : 's'} found</p>
-                    </div>`;
-
-                if (res.collections.length > 0) {
-                    html += `<div class="mb-10"><h2 class="font-sans text-xs font-bold tracking-[0.18em] text-[#525250] uppercase mb-4">Matching Collections</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">` +
-                        res.collections.map(c => `
-                            <a href="/collections/${escapeHtml(c.slug)}/" class="group bg-white border border-[#E4DFD1] hover:border-[#0F5132] p-4 flex items-center justify-between gap-4 transition-colors">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <img src="${escapeHtml(c.image)}" alt="${escapeHtml(c.name)}" width="56" height="56" class="w-14 h-14 object-contain bg-[#FBF9F3] border border-[#E4DFD1] p-1 flex-shrink-0">
-                                    <div class="min-w-0">
-                                        <p class="font-display text-lg font-bold text-[#14181A] group-hover:text-[#0F5132] truncate">${escapeHtml(c.name)}</p>
-                                        <p class="font-sans text-xs text-[#525250]">${escapeHtml(c.count)}</p>
-                                    </div>
-                                </div>
-                                <span class="text-[#525250] group-hover:text-[#0F5132] font-bold">&rarr;</span>
-                            </a>`).join('') + `</div></div>`;
-                }
-
-                if (res.products.length > 0) {
-                    const shown = res.products.slice(0, 60);
-                    html += `<div class="mb-10"><h2 class="font-sans text-xs font-bold tracking-[0.18em] text-[#525250] uppercase mb-4">Timepieces (${total})</h2><div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">` +
-                        shown.map(p => `
-                            <a href="${escapeHtml(p.url)}" class="group bg-white border border-[#E4DFD1] hover:border-[#0F5132] block transition-all">
-                                <div class="aspect-square overflow-hidden bg-[#FBF9F3]">
-                                    <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" width="400" height="400" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='${placeholderImg}'">
-                                </div>
-                                <div class="p-3 sm:p-4">
-                                    <p class="font-sans text-[10px] font-bold text-[#525250] uppercase tracking-wider mb-1">${escapeHtml(p.brand)}</p>
-                                    <p class="font-display text-sm font-bold text-[#14181A] group-hover:text-[#0F5132] line-clamp-2 mb-2 min-h-[36px]">${escapeHtml(p.title)}</p>
-                                    <p class="font-sans text-xs font-bold text-[#7C5B16]">${escapeHtml(p.price)}</p>
-                                </div>
-                            </a>`).join('') + `</div></div>`;
-                }
-
-                if (res.posts.length > 0) {
-                    html += `<div><h2 class="font-sans text-xs font-bold tracking-[0.18em] text-[#525250] uppercase mb-4">Related Guides</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-4">` +
-                        res.posts.map(g => `
-                            <a href="${escapeHtml(g.url)}" class="bg-white border border-[#E4DFD1] hover:border-[#0F5132] p-4 flex items-center justify-between gap-4 transition-colors">
-                                <div>
-                                    <p class="font-sans text-sm font-bold text-[#14181A]">${escapeHtml(g.title)}</p>
-                                    <p class="font-sans text-xs text-[#525250] mt-1">${escapeHtml(g.date)}</p>
-                                </div>
-                                <span class="text-[#525250] font-bold">&rarr;</span>
-                            </a>`).join('') + `</div></div>`;
-                }
-
-                mainContainer.innerHTML = html;
+                activeRes = computeMatches(products, q);
+                renderSearchPageView();
             });
         }
 

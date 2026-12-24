@@ -752,3 +752,6 @@ select {
     #whatsapp-fab-container { bottom: 16px !important; right: 16px !important; }
     .hero-section .animate-bounce, .hero-section [class*="bottom-6"] { bottom: 5rem !important; }
 }
+body.overlay-open #whatsapp-fab-container { display: none !important; }
+.mobile-nav-panel { -webkit-overflow-scrolling: touch; z-index: 999990 !important; }
+[data-mobile-drawer-backdrop] { z-index: 999980 !important; }
