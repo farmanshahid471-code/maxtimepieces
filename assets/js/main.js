@@ -1,22 +1,13 @@
 /**
  * Max Timepieces - Main Interactive Theme Script
- * Version 2.1.0 - Desktop 4-Col Mega Menu, Mobile Accordion Dropdown,
- * Mobile/Desktop Search Modal ("See all results for ..."), and Full Paginated /search/?q=...
+ * Version 2.2.0 - Bulletproof Mobile Accordion Dropdown (dynamic header offset),
+ * Desktop 4-Col Mega Menu, Normalized Alias Watch Search, and Full Load-More + Paginated /search/?q=...
  */
 
 document.addEventListener('DOMContentLoaded', function () {
-
-    // 1. Mobile Full-Width Dropdown Menu + Collapsible Collections Accordion
-    const mobileMenuBtn        = document.querySelector('[data-mobile-menu-trigger]');
-    const mobileIconOpen       = document.querySelector('[data-mobile-icon-open]');
-    const mobileIconClose      = document.querySelector('[data-mobile-icon-close]');
-    const mobileDrawer         = document.querySelector('[data-mobile-drawer]');
-    const mobileDrawerBackdrop = document.querySelector('[data-mobile-drawer-backdrop]');
-    const mobileColToggle      = document.querySelector('[data-mobile-collections-toggle]');
-    const mobileColPanel       = document.querySelector('[data-mobile-collections-panel]');
-    const mobileColChevron     = document.querySelector('[data-mobile-collections-chevron]');
-
-    const fabEl                = document.getElementById('whatsapp-fab-container');
+    const ASSET_V = '20261224v3';
+    const headerEl = document.querySelector('header');
+    const fabEl = document.getElementById('whatsapp-fab-container');
 
     function setFabHidden(hidden) {
         if (!fabEl) return;
@@ -30,61 +21,132 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    // 1. Mobile Full-Width Dropdown Menu + Collapsible Collections Accordion
+    function getMobileEls() {
+        return {
+            btn: document.querySelector('[data-mobile-menu-trigger]'),
+            iconOpen: document.querySelector('[data-mobile-icon-open]'),
+            iconClose: document.querySelector('[data-mobile-icon-close]'),
+            drawer: document.querySelector('[data-mobile-drawer]'),
+            backdrop: document.querySelector('[data-mobile-drawer-backdrop]'),
+            colToggle: document.querySelector('[data-mobile-collections-toggle]'),
+            colPanel: document.querySelector('[data-mobile-collections-panel]'),
+            colChevron: document.querySelector('[data-mobile-collections-chevron]'),
+        };
+    }
+
     function isMobileMenuOpen() {
-        return !!(mobileDrawer && !mobileDrawer.classList.contains('hidden'));
+        const { drawer } = getMobileEls();
+        return !!(drawer && !drawer.classList.contains('hidden') && drawer.classList.contains('is-open'));
+    }
+
+    function positionMobileDrawer(drawer) {
+        if (!drawer) return;
+        const hRect = headerEl ? headerEl.getBoundingClientRect() : null;
+        const topPx = hRect && hRect.bottom > 40 ? Math.round(hRect.bottom) : 96;
+        drawer.style.top = topPx + 'px';
+        drawer.style.maxHeight = 'calc(100dvh - ' + topPx + 'px)';
     }
 
     function openMobileMenu() {
         closeSearch();
-        if (mobileDrawer) {
-            mobileDrawer.classList.remove('hidden');
-            mobileDrawer.classList.add('is-open');
+        const { btn, iconOpen, iconClose, drawer, backdrop } = getMobileEls();
+        if (drawer) {
+            positionMobileDrawer(drawer);
+            drawer.classList.remove('hidden');
+            drawer.classList.add('is-open');
+            drawer.style.display = 'block';
         }
-        if (mobileDrawerBackdrop) mobileDrawerBackdrop.classList.remove('hidden');
-        if (mobileIconOpen) mobileIconOpen.classList.add('hidden');
-        if (mobileIconClose) mobileIconClose.classList.remove('hidden');
-        if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'true');
+        if (backdrop) {
+            backdrop.classList.remove('hidden');
+            backdrop.style.display = 'block';
+        }
+        if (iconOpen) iconOpen.classList.add('hidden');
+        if (iconClose) iconClose.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
         document.body.classList.add('overlay-open');
         setFabHidden(true);
         document.body.style.overflow = 'hidden';
     }
 
     function closeMobileMenu() {
-        if (mobileDrawer) {
-            mobileDrawer.classList.remove('is-open');
-            mobileDrawer.classList.add('hidden');
+        const { btn, iconOpen, iconClose, drawer, backdrop } = getMobileEls();
+        if (drawer) {
+            drawer.classList.remove('is-open');
+            drawer.classList.add('hidden');
+            drawer.style.display = '';
         }
-        if (mobileDrawerBackdrop) mobileDrawerBackdrop.classList.add('hidden');
-        if (mobileIconOpen) mobileIconOpen.classList.remove('hidden');
-        if (mobileIconClose) mobileIconClose.classList.add('hidden');
-        if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        if (backdrop) {
+            backdrop.classList.add('hidden');
+            backdrop.style.display = '';
+        }
+        if (iconOpen) iconOpen.classList.remove('hidden');
+        if (iconClose) iconClose.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
         document.body.classList.remove('overlay-open');
         setFabHidden(false);
         document.body.style.overflow = '';
     }
 
-    if (mobileMenuBtn) {
-        mobileMenuBtn.addEventListener('click', () => {
-            isMobileMenuOpen() ? closeMobileMenu() : openMobileMenu();
-        });
-    }
-    if (mobileDrawerBackdrop) mobileDrawerBackdrop.addEventListener('click', closeMobileMenu);
+    // Delegated click handlers so 3-line menu & accordion work on every viewport and scroll position
+    document.addEventListener('click', function (e) {
+        const target = e.target;
+        if (!target || !target.closest) return;
 
-    if (mobileColToggle && mobileColPanel) {
-        mobileColToggle.addEventListener('click', () => {
-            const expanded = mobileColToggle.getAttribute('aria-expanded') === 'true';
-            mobileColToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-            mobileColPanel.classList.toggle('hidden', expanded);
-            if (mobileColChevron) {
-                mobileColChevron.style.transform = expanded ? '' : 'rotate(180deg)';
+        const menuBtn = target.closest('[data-mobile-menu-trigger]');
+        if (menuBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (isMobileMenuOpen()) {
+                closeMobileMenu();
+            } else {
+                openMobileMenu();
             }
-        });
-    }
+            return;
+        }
+
+        if (target.closest('[data-mobile-drawer-backdrop]') || target.closest('[data-mobile-drawer-close]')) {
+            e.preventDefault();
+            closeMobileMenu();
+            return;
+        }
+
+        const colToggle = target.closest('[data-mobile-collections-toggle]');
+        if (colToggle) {
+            e.preventDefault();
+            const { colPanel, colChevron } = getMobileEls();
+            if (colPanel) {
+                const expanded = colToggle.getAttribute('aria-expanded') === 'true';
+                colToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+                colPanel.classList.toggle('hidden', expanded);
+                if (colChevron) {
+                    colChevron.style.transform = expanded ? '' : 'rotate(180deg)';
+                }
+            }
+            return;
+        }
+
+        // Close mobile drawer when user taps a navigation link inside it
+        if (target.closest('[data-mobile-drawer] a')) {
+            closeMobileMenu();
+        }
+    });
+
+    window.addEventListener('resize', function () {
+        const { drawer } = getMobileEls();
+        if (isMobileMenuOpen()) {
+            if (window.innerWidth >= 1024) {
+                closeMobileMenu();
+            } else {
+                positionMobileDrawer(drawer);
+            }
+        }
+    });
 
     // 2. Collections 4-Column Mega Menu (Desktop)
     const collectionsContainer = document.querySelector('[data-collections-container]');
-    const collectionsTrigger   = document.querySelector('[data-collections-trigger]');
-    const collectionsDropdown  = document.querySelector('[data-collections-dropdown]');
+    const collectionsTrigger = document.querySelector('[data-collections-trigger]');
+    const collectionsDropdown = document.querySelector('[data-collections-dropdown]');
 
     if (collectionsTrigger && collectionsDropdown) {
         let hideTimeout = null;
@@ -134,26 +196,26 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 3. Full-Screen Live Multi-Category Search + /search/?q=... Paginated Page Engine
+    // 3. Full-Screen Live Multi-Category Search + Universal /search/?q=... Engine
     const searchTriggers = document.querySelectorAll('[data-search-trigger]');
-    const searchModal    = document.querySelector('[data-search-modal]');
-    const searchForm     = document.querySelector('[data-search-form]');
-    const searchClose    = document.querySelector('[data-search-close]');
-    const searchInput    = document.querySelector('[data-search-input]');
+    const searchModal = document.querySelector('[data-search-modal]');
+    const searchForm = document.querySelector('[data-search-form]');
+    const searchClose = document.querySelector('[data-search-close]');
+    const searchInput = document.querySelector('[data-search-input]');
 
-    const emptyState     = document.querySelector('[data-search-empty-state]');
+    const emptyState = document.querySelector('[data-search-empty-state]');
     const noResultsState = document.querySelector('[data-search-no-results]');
-    const viewAllWrap    = document.querySelector('[data-search-view-all-wrap]');
-    const viewAllBtn     = document.querySelector('[data-search-view-all-btn]');
-    const colSection     = document.querySelector('[data-search-collections-section]');
-    const colGrid        = document.querySelector('[data-search-collections-grid]');
-    const prodSection    = document.querySelector('[data-search-products-section]');
-    const prodGrid       = document.querySelector('[data-search-products-grid]');
-    const prodCount      = document.querySelector('[data-search-products-count]');
-    const refineLink     = document.querySelector('[data-search-refine-link]');
-    const moreText       = document.querySelector('[data-search-more-text]');
-    const postsSection   = document.querySelector('[data-search-posts-section]');
-    const postsGrid      = document.querySelector('[data-search-posts-grid]');
+    const viewAllWrap = document.querySelector('[data-search-view-all-wrap]');
+    const viewAllBtn = document.querySelector('[data-search-view-all-btn]');
+    const colSection = document.querySelector('[data-search-collections-section]');
+    const colGrid = document.querySelector('[data-search-collections-grid]');
+    const prodSection = document.querySelector('[data-search-products-section]');
+    const prodGrid = document.querySelector('[data-search-products-grid]');
+    const prodCount = document.querySelector('[data-search-products-count]');
+    const refineLink = document.querySelector('[data-search-refine-link]');
+    const moreText = document.querySelector('[data-search-more-text]');
+    const postsSection = document.querySelector('[data-search-posts-section]');
+    const postsGrid = document.querySelector('[data-search-posts-grid]');
 
     const placeholderImg = '/assets/images/placeholder.webp';
 
@@ -171,6 +233,68 @@ document.addEventListener('DOMContentLoaded', function () {
         return Number.isFinite(n) ? n : 900;
     }
 
+    function normalizeText(str) {
+        return String(str || '')
+            .toLowerCase()
+            .replace(/[\u2010-\u2015\-_\/]+/g, ' ')
+            .replace(/[^a-z0-9\s]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function compactText(str) {
+        return normalizeText(str).replace(/\s+/g, '');
+    }
+
+    const QUERY_ALIASES = {
+        ap: 'audemars piguet',
+        rm: 'richard mille',
+        vc: 'vacheron constantin',
+        jlc: 'jaeger lecoultre',
+        pp: 'patek philippe',
+        dj: 'datejust',
+        dd: 'day date',
+        sub: 'submariner',
+        op: 'oyster perpetual',
+        daydate: 'day date',
+        skydweller: 'sky dweller',
+        seadweller: 'sea dweller',
+        yachtmaster: 'yacht master',
+        gmtmaster: 'gmt master',
+        royaloak: 'royal oak',
+        blackbay: 'black bay',
+        datejusts: 'datejust',
+        submariners: 'submariner',
+        daytonas: 'daytona',
+        nautiluses: 'nautilus',
+    };
+
+    function expandQueryTokens(rawQuery) {
+        const norm = normalizeText(rawQuery);
+        if (!norm) return [];
+        const rawTokens = norm.split(' ').filter(Boolean);
+        const expanded = [];
+        for (let i = 0; i < rawTokens.length; i++) {
+            const tok = rawTokens[i];
+            if (QUERY_ALIASES[tok]) {
+                expanded.push(...QUERY_ALIASES[tok].split(' '));
+            } else {
+                expanded.push(tok);
+            }
+        }
+        return Array.from(new Set(expanded));
+    }
+
+    function tokenMatchesTarget(token, normTarget, compactTarget, wordSet) {
+        if (!token) return true;
+        if (token.length <= 2 && /^[a-z]+$/.test(token)) {
+            return wordSet.has(token);
+        }
+        if (normTarget.includes(token)) return true;
+        if (token.length >= 4 && compactTarget.includes(token)) return true;
+        return false;
+    }
+
     const brandCollections = [
         { name: 'Rolex', slug: 'rolex', count: '519 models', image: '/assets/images/watch-rolex-submariner-super-clone.webp' },
         { name: 'Audemars Piguet', slug: 'audemars-piguet', count: '161 models', image: '/assets/images/watch-ap-royal-oak-super-clone.webp' },
@@ -186,6 +310,10 @@ document.addEventListener('DOMContentLoaded', function () {
         { name: 'Jaeger-LeCoultre', slug: 'jaeger-lecoultre', count: '29 models', image: '/assets/images/watch-patek-philippe-nautilus-super-clone.webp' },
         { name: 'Franck Muller', slug: 'franck-muller', count: '20 models', image: '/assets/images/watch-richard-mille-rm11-super-clone.webp' },
         { name: 'Breitling', slug: 'breitling', count: '17 models', image: '/assets/images/watch-rolex-daytona-super-clone.webp' },
+        { name: 'Breguet', slug: 'breguet', count: '6 models', image: '/assets/images/watch-patek-philippe-nautilus-super-clone.webp' },
+        { name: 'Chopard', slug: 'chopard', count: '6 models', image: '/assets/images/watch-patek-philippe-nautilus-super-clone.webp' },
+        { name: 'Roger Dubuis', slug: 'roger-dubuis', count: '6 models', image: '/assets/images/watch-richard-mille-rm11-super-clone.webp' },
+        { name: 'Bvlgari', slug: 'bvlgari', count: '5 models', image: '/assets/images/watch-ap-royal-oak-super-clone.webp' },
         { name: 'Watch Boxes', slug: 'boxes', count: '11 models', image: '/assets/images/rolex-904l-oystersteel.webp' }
     ];
 
@@ -212,16 +340,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function getSearchProducts() {
         if (cachedProducts && cachedProducts.length > 0) return Promise.resolve(cachedProducts);
-        return fetch('/assets/data/search_index.json')
+        return fetch('/assets/data/search_index.json?v=' + ASSET_V)
             .then(res => res.json())
             .then(data => {
-                if (Array.isArray(data)) {
-                    cachedProducts = data;
-                } else if (data && typeof data === 'object') {
-                    cachedProducts = Object.values(data);
-                } else {
-                    cachedProducts = [];
-                }
+                const rawList = Array.isArray(data) ? data : (data && typeof data === 'object' ? Object.values(data) : []);
+                cachedProducts = rawList.map((p, i) => {
+                    const normName = normalizeText(p.name || '');
+                    const normAll = normalizeText((p.name || '') + ' ' + (p.brand || '') + ' ' + (p.slug || ''));
+                    const compAll = normAll.replace(/\s+/g, '');
+                    return {
+                        idx: i,
+                        title: p.name || '',
+                        brand: p.brand || 'ROLEX',
+                        slug: p.slug || '',
+                        price: p.price || '$900',
+                        priceNum: parsePriceNum(p.price),
+                        image: (p.images && p.images[0]) ? p.images[0] : placeholderImg,
+                        url: '/products/' + (p.slug || '') + '/',
+                        _normName: normName,
+                        _normAll: normAll,
+                        _compAll: compAll,
+                        _words: new Set(normAll.split(' ').filter(Boolean)),
+                    };
+                });
                 return cachedProducts;
             })
             .catch(() => {
@@ -231,43 +372,51 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function computeMatches(products, query) {
-        const q = String(query || '').toLowerCase().trim();
-        const tokens = q.split(/\s+/).filter(Boolean);
+        const normQ = normalizeText(query);
+        const compQ = normQ.replace(/\s+/g, '');
+        const tokens = expandQueryTokens(query);
         if (!tokens.length) {
             return { collections: [], products: [], posts: [], total_count: 0 };
         }
 
         const matchedCols = brandCollections.filter(c => {
-            const target = (c.name + ' ' + c.slug).toLowerCase();
-            return tokens.some(token => target.includes(token));
+            const normTarget = normalizeText(c.name + ' ' + c.slug);
+            const compTarget = normTarget.replace(/\s+/g, '');
+            const wordSet = new Set(normTarget.split(' ').filter(Boolean));
+            return tokens.some(token => tokenMatchesTarget(token, normTarget, compTarget, wordSet));
         });
 
-        const allMatched = [];
+        const scored = [];
         for (let i = 0; i < products.length; i++) {
             const p = products[i];
-            const target = ((p.name || '') + ' ' + (p.brand || '') + ' ' + (p.slug || '')).toLowerCase();
-            if (tokens.every(token => target.includes(token))) {
-                allMatched.push({
-                    idx:   i,
-                    title: p.name,
-                    brand: p.brand || 'ROLEX',
-                    slug:  p.slug,
-                    price: p.price || '$900',
-                    priceNum: parsePriceNum(p.price),
-                    image: (p.images && p.images[0]) ? p.images[0] : placeholderImg,
-                    url:   '/products/' + p.slug + '/'
-                });
+            const allTokensMatch = tokens.every(tok => tokenMatchesTarget(tok, p._normAll, p._compAll, p._words));
+            const compactMatch = compQ.length >= 4 && p._compAll.includes(compQ);
+            if (allTokensMatch || compactMatch) {
+                let score = 0;
+                if (p._normName.includes(normQ) || (compQ.length >= 4 && p._normName.replace(/\s+/g, '').includes(compQ))) {
+                    score += 100;
+                }
+                if (tokens.every(tok => tokenMatchesTarget(tok, p._normName, p._normName.replace(/\s+/g, ''), p._words))) {
+                    score += 50;
+                }
+                scored.push({ prod: p, score });
             }
         }
 
+        scored.sort((a, b) => (b.score - a.score) || (a.prod.idx - b.prod.idx));
+        const allMatched = scored.map(item => item.prod);
+
         const matchedPosts = staticGuides.filter(g => {
-            return tokens.some(token => g.title.toLowerCase().includes(token));
+            const normTitle = normalizeText(g.title);
+            const compTitle = normTitle.replace(/\s+/g, '');
+            const wordSet = new Set(normTitle.split(' ').filter(Boolean));
+            return tokens.some(token => tokenMatchesTarget(token, normTitle, compTitle, wordSet));
         });
 
         return {
             collections: matchedCols,
-            products:    allMatched,
-            posts:       matchedPosts,
+            products: allMatched,
+            posts: matchedPosts,
             total_count: allMatched.length
         };
     }
@@ -277,6 +426,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!searchModal) return;
         searchModal.classList.remove('hidden');
         searchModal.classList.add('is-open');
+        searchModal.style.display = 'block';
         document.body.classList.add('overlay-open');
         setFabHidden(true);
         document.body.style.overflow = 'hidden';
@@ -294,6 +444,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!searchModal) return;
         searchModal.classList.remove('is-open');
         searchModal.classList.add('hidden');
+        searchModal.style.display = '';
         document.body.classList.remove('overlay-open');
         setFabHidden(false);
         document.body.style.overflow = '';
@@ -316,9 +467,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function renderSearchResults(data, query) {
         const collections = data.collections || [];
-        const products    = data.products || [];
-        const posts       = data.posts || [];
-        const totalCount  = data.total_count || products.length;
+        const products = data.products || [];
+        const posts = data.posts || [];
+        const totalCount = data.total_count || products.length;
         const fullSearchUrl = '/search/?q=' + encodeURIComponent(query);
 
         if (collections.length === 0 && products.length === 0 && posts.length === 0) {
@@ -328,7 +479,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (prodSection) prodSection.classList.add('hidden');
             if (postsSection) postsSection.classList.add('hidden');
             if (noResultsState) {
-                noResultsState.innerHTML = '<p class="text-base text-[#14181A] font-semibold mb-2">No direct model matches found for "' + escapeHtml(query) + '".</p><p class="text-xs text-[#525250] mb-4">Try checking spelling or search by model like "Datejust", "Submariner", or "Nautilus".</p><a href="' + fullSearchUrl + '" class="inline-flex items-center px-5 py-2.5 bg-[#0F5132] text-white font-sans text-xs font-bold uppercase tracking-wider rounded">Open Search Page &rarr;</a>';
+                noResultsState.innerHTML = '<p class="text-base text-[#14181A] font-semibold mb-2">No direct model matches found for "' + escapeHtml(query) + '".</p><p class="text-xs text-[#525250] mb-4">Try searching by model like "Datejust", "Submariner", "Day-Date", or "Nautilus".</p><a href="' + fullSearchUrl + '" class="inline-flex items-center px-5 py-2.5 bg-[#0F5132] text-white font-sans text-xs font-bold uppercase tracking-wider rounded">Open Search Page &rarr;</a>';
                 noResultsState.classList.remove('hidden');
             }
             return;
@@ -337,7 +488,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (emptyState) emptyState.classList.add('hidden');
         if (noResultsState) noResultsState.classList.add('hidden');
 
-        // Always show prominent "See all results for <Query>" button at top of results (critical for mobile!)
         if (viewAllWrap && viewAllBtn) {
             viewAllBtn.href = fullSearchUrl;
             viewAllBtn.textContent = totalCount > 0
@@ -437,7 +587,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     document.addEventListener('click', function (e) {
-        const quickBtn = e.target.closest('[data-search-quick]');
+        const quickBtn = e.target.closest ? e.target.closest('[data-search-quick]') : null;
         if (quickBtn && searchInput) {
             e.preventDefault();
             const val = quickBtn.getAttribute('data-search-quick');
@@ -456,11 +606,11 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             searchDebounceTimer = setTimeout(() => {
                 runLiveSearch(query);
-            }, 160);
+            }, 150);
         });
     }
 
-    // 4. Dedicated /search/?q=... Full Sortable & Paginated Results Page Renderer
+    // 4. Dedicated /search/?q=... Full Sortable, Load-More & Paginated Results Page Renderer
     (function initDedicatedSearchPage() {
         if (!window.location.pathname.startsWith('/search')) return;
         const pageForm = document.querySelector('section form');
@@ -473,6 +623,7 @@ document.addEventListener('DOMContentLoaded', function () {
         let activeRes = null;
         let currentSort = 'default';
         let currentPage = 1;
+        let visibleCountOnPage = pageSize; // Supports Load More + Show All seamlessly
 
         function getSortedProducts(list) {
             const arr = list.slice();
@@ -482,6 +633,24 @@ document.addEventListener('DOMContentLoaded', function () {
             return arr;
         }
 
+        function renderCardHtml(p) {
+            return `
+                <a href="${escapeHtml(p.url)}" class="group bg-white border border-[#E4DFD1] hover:border-[#0F5132] block transition-all">
+                    <div class="aspect-square overflow-hidden relative bg-[#EDE8DA]">
+                        <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" width="400" height="400" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='${placeholderImg}'">
+                        <div class="absolute top-2.5 left-2.5"><span class="bg-gold text-white font-sans text-[9px] font-bold tracking-widest uppercase px-2 py-1">QC Ready</span></div>
+                    </div>
+                    <div class="p-3 sm:p-4">
+                        <p class="font-sans text-[10px] font-bold text-[#525250] uppercase tracking-wider mb-1">${escapeHtml(p.brand)}</p>
+                        <p class="font-display text-[13px] sm:text-[15px] font-bold text-[#14181A] group-hover:text-[#0F5132] line-clamp-2 mb-2 min-h-[36px] leading-snug">${escapeHtml(p.title)}</p>
+                        <div class="flex items-center justify-between">
+                            <span class="font-sans text-xs sm:text-[13px] font-bold text-[#7C5B16]">${escapeHtml(p.price)}</span>
+                            <span class="text-[#525250] group-hover:text-[#0F5132] text-xs font-bold">&rarr;</span>
+                        </div>
+                    </div>
+                </a>`;
+        }
+
         function renderSearchPageView() {
             if (!activeRes) return;
             const q = activeQuery;
@@ -489,15 +658,17 @@ document.addEventListener('DOMContentLoaded', function () {
             const total = sortedProds.length;
             const totalPages = Math.max(1, Math.ceil(total / pageSize));
             if (currentPage > totalPages) currentPage = totalPages;
+
             const start = (currentPage - 1) * pageSize;
-            const end = Math.min(total, start + pageSize);
+            const end = Math.min(total, start + visibleCountOnPage);
             const slice = sortedProds.slice(start, end);
+            const remaining = Math.max(0, total - end);
 
             if (total === 0 && activeRes.collections.length === 0 && activeRes.posts.length === 0) {
                 mainContainer.innerHTML = `
                     <div class="text-center py-20 bg-white border border-[#E4DFD1] p-8 sm:p-10 max-w-xl mx-auto shadow-sm">
                         <h1 class="font-display text-3xl font-bold text-[#14181A] mb-3">No matches for "${escapeHtml(q)}"</h1>
-                        <p class="font-sans text-sm text-[#525250] mb-6">Try searching by model (Datejust, Submariner, Daytona, Nautilus) or reference number (126610LN, 116500LN, 15500).</p>
+                        <p class="font-sans text-sm text-[#525250] mb-6">Try searching by model (Datejust, Submariner, Day-Date, Daytona, Nautilus) or reference number (126610LN, 116500LN, 15500).</p>
                         <div class="flex flex-wrap justify-center gap-3">
                             <a href="/collections/" class="inline-flex items-center px-6 py-3 min-h-[44px] bg-[#0F5132] text-white font-sans text-xs font-bold uppercase tracking-widest">Browse Collections</a>
                             <a href="https://wa.me/15716614938?text=${encodeURIComponent('Hi Max Timepieces [SEARCH], can you source ' + q + '?')}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-6 py-3 min-h-[44px] border border-[#7C5B16] text-[#7C5B16] font-sans text-xs font-bold uppercase tracking-widest">Ask Concierge to Source</a>
@@ -517,7 +688,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <div class="flex items-center gap-2">
                         <label for="search-sort-select" class="font-sans text-[11px] font-bold text-[#525250] uppercase tracking-wider">Sort</label>
                         <select id="search-sort-select" class="bg-white border border-[#D6D6D4] font-sans text-xs font-semibold text-[#14181A] px-3 py-2 min-h-[40px] cursor-pointer">
-                            <option value="default" ${currentSort === 'default' ? 'selected' : ''}>Default</option>
+                            <option value="default" ${currentSort === 'default' ? 'selected' : ''}>Best Match</option>
                             <option value="price-asc" ${currentSort === 'price-asc' ? 'selected' : ''}>Price: Low to High</option>
                             <option value="price-desc" ${currentSort === 'price-desc' ? 'selected' : ''}>Price: High to Low</option>
                             <option value="name-asc" ${currentSort === 'name-asc' ? 'selected' : ''}>Name: A-Z</option>
@@ -527,40 +698,42 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (slice.length > 0) {
                 html += `<div class="mb-10"><div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">` +
-                    slice.map(p => `
-                        <a href="${escapeHtml(p.url)}" class="group bg-white border border-[#E4DFD1] hover:border-[#0F5132] block transition-all">
-                            <div class="aspect-square overflow-hidden relative bg-[#EDE8DA]">
-                                <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" width="400" height="400" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='${placeholderImg}'">
-                                <div class="absolute top-2.5 left-2.5"><span class="bg-gold text-white font-sans text-[9px] font-bold tracking-widest uppercase px-2 py-1">QC Ready</span></div>
-                            </div>
-                            <div class="p-3 sm:p-4">
-                                <p class="font-sans text-[10px] font-bold text-[#525250] uppercase tracking-wider mb-1">${escapeHtml(p.brand)}</p>
-                                <p class="font-display text-[13px] sm:text-[15px] font-bold text-[#14181A] group-hover:text-[#0F5132] line-clamp-2 mb-2 min-h-[36px] leading-snug">${escapeHtml(p.title)}</p>
-                                <div class="flex items-center justify-between">
-                                    <span class="font-sans text-xs sm:text-[13px] font-bold text-[#7C5B16]">${escapeHtml(p.price)}</span>
-                                    <span class="text-[#525250] group-hover:text-[#0F5132] text-xs font-bold">&rarr;</span>
-                                </div>
-                            </div>
-                        </a>`).join('') + `</div>`;
+                    slice.map(renderCardHtml).join('') + `</div>`;
 
-                if (totalPages > 1) {
-                    let pageBtns = '';
-                    for (let p = 1; p <= totalPages; p++) {
-                        if (totalPages > 7 && p > 2 && p < totalPages - 1 && Math.abs(p - currentPage) > 1) {
-                            if (p === 3 || p === totalPages - 2) pageBtns += '<span class="px-1 text-xs text-[#525250]">...</span>';
-                            continue;
+                if (total > pageSize) {
+                    html += `<div class="mt-8 pt-6 border-t border-[#E4DFD1] flex flex-col items-center gap-4">`;
+                    html += `<p class="font-sans text-xs font-semibold text-[#525250]">Showing ${start + 1}-${end} of ${total} matching watches</p>`;
+
+                    if (remaining > 0) {
+                        const nextBatch = Math.min(pageSize, remaining);
+                        html += `<div class="flex flex-wrap items-center justify-center gap-3 w-full max-w-lg">`;
+                        html += `<button type="button" data-search-load-more class="flex-1 min-w-[200px] min-h-[48px] px-6 py-3 bg-[#0F5132] hover:bg-[#0A3D24] text-white font-sans text-xs font-bold uppercase tracking-[0.14em] rounded-lg cursor-pointer border-0 transition-colors">Load More (+${nextBatch} · ${remaining} left)</button>`;
+                        if (total <= 300) {
+                            html += `<button type="button" data-search-show-all class="min-h-[48px] px-5 py-3 bg-white border border-[#0F0E0C] text-[#0F0E0C] hover:bg-[#0F0E0C] hover:text-white font-sans text-xs font-bold uppercase tracking-[0.12em] rounded-lg cursor-pointer transition-colors">Show All ${total}</button>`;
                         }
-                        const cls = p === currentPage
-                            ? 'search-page-btn min-w-[38px] h-10 border bg-[#0F0E0C] text-white border-[#0F0E0C] font-sans text-xs font-bold cursor-pointer'
-                            : 'search-page-btn min-w-[38px] h-10 border border-[#D6D6D4] bg-white text-[#14181A] hover:border-[#0F5132] font-sans text-xs font-bold cursor-pointer';
-                        pageBtns += `<button type="button" data-search-page="${p}" class="${cls}">${p}</button>`;
+                        html += `</div>`;
                     }
-                    html += `
-                        <div class="mt-10 flex flex-wrap items-center justify-center gap-2">
-                            <button type="button" data-search-page="${Math.max(1, currentPage - 1)}" ${currentPage === 1 ? 'disabled' : ''} class="px-4 h-10 border border-[#D6D6D4] bg-white text-[#14181A] font-sans text-xs font-bold uppercase tracking-wider disabled:opacity-40 cursor-pointer">&larr; Prev</button>
-                            ${pageBtns}
-                            <button type="button" data-search-page="${Math.min(totalPages, currentPage + 1)}" ${currentPage === totalPages ? 'disabled' : ''} class="px-4 h-10 border border-[#D6D6D4] bg-white text-[#14181A] font-sans text-xs font-bold uppercase tracking-wider disabled:opacity-40 cursor-pointer">Next &rarr;</button>
-                        </div>`;
+
+                    if (totalPages > 1) {
+                        let pageBtns = '';
+                        for (let p = 1; p <= totalPages; p++) {
+                            if (totalPages > 7 && p > 2 && p < totalPages - 1 && Math.abs(p - currentPage) > 1) {
+                                if (p === 3 || p === totalPages - 2) pageBtns += '<span class="px-1 text-xs text-[#525250]">...</span>';
+                                continue;
+                            }
+                            const cls = p === currentPage
+                                ? 'search-page-btn min-w-[38px] h-10 border bg-[#0F0E0C] text-white border-[#0F0E0C] font-sans text-xs font-bold cursor-pointer'
+                                : 'search-page-btn min-w-[38px] h-10 border border-[#D6D6D4] bg-white text-[#14181A] hover:border-[#0F5132] font-sans text-xs font-bold cursor-pointer';
+                            pageBtns += `<button type="button" data-search-page="${p}" class="${cls}">${p}</button>`;
+                        }
+                        html += `
+                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                <button type="button" data-search-page="${Math.max(1, currentPage - 1)}" ${currentPage === 1 ? 'disabled' : ''} class="px-4 h-10 border border-[#D6D6D4] bg-white text-[#14181A] font-sans text-xs font-bold uppercase tracking-wider disabled:opacity-40 cursor-pointer">&larr; Prev</button>
+                                ${pageBtns}
+                                <button type="button" data-search-page="${Math.min(totalPages, currentPage + 1)}" ${currentPage === totalPages ? 'disabled' : ''} class="px-4 h-10 border border-[#D6D6D4] bg-white text-[#14181A] font-sans text-xs font-bold uppercase tracking-wider disabled:opacity-40 cursor-pointer">Next &rarr;</button>
+                            </div>`;
+                    }
+                    html += `</div>`;
                 }
                 html += `</div>`;
             }
@@ -599,6 +772,22 @@ document.addEventListener('DOMContentLoaded', function () {
                 sortEl.addEventListener('change', () => {
                     currentSort = sortEl.value;
                     currentPage = 1;
+                    visibleCountOnPage = pageSize;
+                    renderSearchPageView();
+                });
+            }
+            const loadMoreBtn = mainContainer.querySelector('[data-search-load-more]');
+            if (loadMoreBtn) {
+                loadMoreBtn.addEventListener('click', () => {
+                    visibleCountOnPage += pageSize;
+                    renderSearchPageView();
+                });
+            }
+            const showAllBtn = mainContainer.querySelector('[data-search-show-all]');
+            if (showAllBtn) {
+                showAllBtn.addEventListener('click', () => {
+                    currentPage = 1;
+                    visibleCountOnPage = total;
                     renderSearchPageView();
                 });
             }
@@ -606,6 +795,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 btn.addEventListener('click', () => {
                     if (btn.disabled) return;
                     currentPage = parseInt(btn.getAttribute('data-search-page'), 10) || 1;
+                    visibleCountOnPage = pageSize;
                     renderSearchPageView();
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 });
@@ -616,6 +806,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const q = String(rawQuery || '').trim();
             activeQuery = q;
             currentPage = 1;
+            visibleCountOnPage = pageSize;
             if (pageInput && pageInput.value !== q) pageInput.value = q;
             if (!q) return;
             document.title = `Search: ${q} | Max Timepieces`;
@@ -640,6 +831,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const params = new URLSearchParams(window.location.search);
         const initialQ = params.get('q') || params.get('s') || '';
+        const initialPage = parseInt(params.get('page') || '1', 10);
+        if (initialPage > 1) currentPage = initialPage;
         if (initialQ) {
             executePageSearch(initialQ);
         }
@@ -657,9 +850,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // 5. FAQ Accordion
     const faqItems = document.querySelectorAll('[data-faq-item]');
     faqItems.forEach(item => {
-        const btn    = item.querySelector('[data-faq-question]');
+        const btn = item.querySelector('[data-faq-question]');
         const answer = item.querySelector('[data-faq-answer]');
-        const icon   = item.querySelector('[data-faq-icon]');
+        const icon = item.querySelector('[data-faq-icon]');
 
         if (btn && answer) {
             btn.addEventListener('click', () => {
@@ -745,7 +938,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // 10. Custom Watches Filter Tabs
-    const filterTabs  = document.querySelectorAll('[data-filter-tab]');
+    const filterTabs = document.querySelectorAll('[data-filter-tab]');
     const filterCards = document.querySelectorAll('[data-filter-card]');
     if (filterTabs.length && filterCards.length) {
         filterTabs.forEach(tab => {
@@ -762,13 +955,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // 11. Header scroll behaviour
-    const header = document.querySelector('header');
-    if (header) {
+    if (headerEl) {
         window.addEventListener('scroll', () => {
             if (window.scrollY > 10) {
-                header.classList.add('scrolled');
+                headerEl.classList.add('scrolled');
             } else {
-                header.classList.remove('scrolled');
+                headerEl.classList.remove('scrolled');
             }
         }, { passive: true });
     }
@@ -795,5 +987,4 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
     });
-
 });

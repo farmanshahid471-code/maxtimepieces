@@ -13,7 +13,7 @@
 @font-face{font-display:swap;font-family:"Bebas Neue";font-style:normal;font-weight:400;src:url(/assets/fonts/Bebas_Neue-normal-400-latin-ext.DWiEslNC.woff2) format("woff2")}@font-face{font-display:block;font-family:"Bebas Neue";font-style:normal;font-weight:400;src:url(/assets/fonts/Bebas_Neue-normal-400-latin.9mHNbWWO.woff2) format("woff2")}
 /*# sourceURL=max-timepieces-fontshare-inline-css */
 </style>
-<link href="/style.css" id="max-timepieces-style-css" media="all" rel="stylesheet"/>
+<link href="/style.css?v=20261224v3" id="max-timepieces-style-css" media="all" rel="stylesheet"/>
 <meta content="Avant-garde 1:1 Super Clone Franck Muller Vanguard and Crazy Hours. Curvex tonneau cases, oversized relief numerals, and custom strap integration." name="description"/>
 <link href="https://maxtimepieces.com/collections/franck-muller/" rel="canonical"/>
 <meta content="en_US" property="og:locale"/>
@@ -577,7 +577,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function ensureAllItems() {
         if (allLoaded) return Promise.resolve();
         if (!loadingPromise) {
-            loadingPromise = fetch('/assets/data/col-franck-muller.json')
+            loadingPromise = fetch('/assets/data/col-franck-muller.json?v=20261224v3')
                 .then(function (r) { return r.json(); })
                 .then(function (htmlList) {
                     const tpl = document.createElement('template');
@@ -616,9 +616,19 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    function normalizeFilter(s) {
+        return String(s || '').toLowerCase().replace(/[-_/]+/g, ' ').replace(/[^a-z0-9\s]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
     function applyFilterAndSort(targetPage) {
-        const q = filterInput ? filterInput.value.toLowerCase().trim() : '';
-        filteredItems = q ? items.filter(function (it) { return (it.dataset.name || '').includes(q); }) : items.slice();
+        const qNorm = filterInput ? normalizeFilter(filterInput.value) : '';
+        const qCompact = qNorm.replace(/\s+/g, '');
+        const qTokens = qNorm ? qNorm.split(' ').filter(Boolean) : [];
+        filteredItems = qTokens.length ? items.filter(function (it) {
+            const nNorm = normalizeFilter(it.dataset.name || '');
+            const nCompact = nNorm.replace(/\s+/g, '');
+            return qTokens.every(function (t) { return nNorm.includes(t) || (t.length >= 4 && nCompact.includes(t)); }) || (qCompact.length >= 4 && nCompact.includes(qCompact));
+        }) : items.slice();
         const val = sortSelect ? sortSelect.value : 'default';
         if (val === 'price-asc') {
             filteredItems.sort(function (a, b) { return parseInt(a.dataset.price, 10) - parseInt(b.dataset.price, 10); });
@@ -824,7 +834,7 @@ document.addEventListener('DOMContentLoaded', function () {
 var MaxWatchesData = {"ajax_url":"","whatsapp_url":"https://wa.me/15716614938?text=Hi%20Max%20Timepieces%2C%20I%27m%20interested%20in%20a%20super%20clone%20watch.","home_url":"/","theme_url":""};
 //# sourceURL=max-timepieces-main-js-extra
 </script>
-<script defer id="max-timepieces-main-js" src="/assets/js/main.js"></script>
+<script defer id="max-timepieces-main-js" src="/assets/js/main.js?v=20261224v3"></script>
 <!-- Reference-Style Floating WhatsApp FAB -->
 <div id="whatsapp-fab-container" style="position: fixed !important; bottom: 24px !important; right: 24px !important; z-index: 2147483647 !important; pointer-events: auto !important; display: flex !important; flex-direction: column !important; align-items: flex-end !important; gap: 12px !important;">
 <!-- Direct WhatsApp Floating Launcher Button: Guaranteed 1-Click to WhatsApp -->
